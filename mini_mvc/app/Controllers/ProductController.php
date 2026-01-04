@@ -1,20 +1,31 @@
 <?php
-// Active le mode strict pour la vérification des types
 declare(strict_types=1);
-// Déclare l'espace de noms pour ce contrôleur
+
 namespace Mini\Controllers;
-// Importe la classe de base Controller du noyau
+
 use Mini\Core\Controller;
-// Déclare la classe finale HomeController qui hérite de Controller
-final class ProductController extends Controller
+use Mini\Models\Product;
+
+class ProductController extends Controller
 {
-    // Déclare la méthode d'action par défaut qui ne retourne rien
-    public function produit(): void
+    public function show(): void
     {
-        // Appelle le moteur de rendu avec la vue et ses paramètres
-        $this->render('Product/listProduit', params: [
-            // Définit le titre transmis à la vue
-            'title' => 'Liste des Produits',
+        // 1. Récupérer l'ID depuis l'URL (ex: product?id=1)
+        $id = $_GET['id'] ?? 0;
+        
+        // 2. Chercher le produit en BDD
+        $product = Product::findById($id);
+
+        // 3. Si le produit n'existe pas, redirection vers l'accueil
+        if (!$product) {
+            header('Location: /');
+            exit;
+        }
+
+        // 4. Afficher la vue (CORRECTION ICI : on utilise 'nom' au lieu de 'name')
+        $this->render('product/detail', [
+            'title' => $product['nom'], 
+            'product' => $product
         ]);
     }
 }
